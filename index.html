@@ -1,0 +1,1891 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>數感魔術師 - 兒童心算挑戰</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Tailwind Custom Configuration for smooth animations -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          animation: {
+            'bounce-slow': 'bounce 2s infinite',
+            'pulse-soft': 'pulse 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* 禁用反白與雙擊縮放，優化手機與平板端點擊體驗 */
+    body {
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+      touch-action: manipulation;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    
+    /* 錯誤抖動動畫 */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      75% { transform: translateX(8px); }
+    }
+    .shake-anim {
+      animation: shake 0.15s ease-in-out 2;
+    }
+    
+    /* 卡片陰影美化 */
+    .premium-shadow {
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-amber-50 via-teal-50 to-indigo-50 min-h-screen flex flex-col justify-between overflow-x-hidden">
+
+  <!-- 主容器 (限制最大寬度，完美適配直立手機與平板) -->
+  <div id="app-container" class="max-w-md md:max-w-2xl w-full min-h-screen mx-auto flex flex-col justify-between p-4 md:p-6 relative">
+    
+    <!-- ==================== 畫面一：設定與入口 ==================== -->
+    <div id="screen-intro" class="flex-1 flex flex-col justify-center py-6 md:py-10">
+      <div class="text-center mb-8 md:mb-12">
+        <div class="inline-block bg-amber-100 text-amber-600 px-4 py-1.5 rounded-full text-sm md:text-base font-bold tracking-wider mb-2 md:mb-4 animate-bounce-slow">
+          ✨ 啟發智慧的數感訓練
+        </div>
+        <h1 class="text-4xl md:text-5xl font-extrabold text-slate-800 tracking-tight">數感魔術師</h1>
+        <p class="text-slate-500 mt-2 md:mt-4 text-sm md:text-lg font-medium">心算大挑戰，找出數字的隱形規則！</p>
+      </div>
+
+      <!-- 步驟一：選擇難度 -->
+      <div class="mb-6 md:mb-8">
+        <label class="block text-sm md:text-base font-bold text-slate-500 mb-3 ml-1">步驟一：選擇挑戰關卡</label>
+        <div class="space-y-4 md:space-y-6">
+          
+          <!-- Level 1 Group -->
+          <div class="bg-sky-50/40 p-3.5 rounded-2xl border border-sky-100/50">
+            <div class="text-xs md:text-sm font-bold text-sky-700 mb-2.5 ml-1 flex items-center space-x-1.5">
+              <span>🌱</span> <span>Level 1：整數魔法</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div onclick="selectLevel('1A')" id="btn-lv-1A" class="level-card cursor-pointer border-3 border-transparent bg-white p-3 rounded-xl premium-shadow flex flex-col justify-between transition-all duration-200 hover:scale-[1.02] active:scale-95 min-h-[105px]">
+                <div>
+                  <h4 class="font-bold text-slate-800 text-sm md:text-base">1A 基礎對對碰</h4>
+                  <p class="text-[10px] md:text-xs text-slate-400 mt-1 leading-tight">高頻倍數熱身，點燃心算自信心</p>
+                </div>
+                <div class="flex justify-end mt-1">
+                  <div class="select-indicator w-5 h-5 rounded-full border border-slate-200 flex items-center justify-center"></div>
+                </div>
+              </div>
+              
+              <div onclick="selectLevel('1B')" id="btn-lv-1B" class="level-card cursor-pointer border-3 border-transparent bg-white p-3 rounded-xl premium-shadow flex flex-col justify-between transition-all duration-200 hover:scale-[1.02] active:scale-95 min-h-[105px]">
+                <div>
+                  <h4 class="font-bold text-slate-800 text-sm md:text-base">1B 括號大挑戰</h4>
+                  <p class="text-[10px] md:text-xs text-slate-400 mt-1 leading-tight">三數混合運算，挑戰括號優先規則</p>
+                </div>
+                <div class="flex justify-end mt-1">
+                  <div class="select-indicator w-5 h-5 rounded-full border border-slate-200 flex items-center justify-center"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Level 2 Group -->
+          <div class="bg-emerald-50/40 p-3.5 rounded-2xl border border-emerald-100/50">
+            <div class="text-xs md:text-sm font-bold text-emerald-700 mb-2.5 ml-1 flex items-center space-x-1.5">
+              <span>🍕</span> <span>Level 2：分數起步</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div onclick="selectLevel('2A')" id="btn-lv-2A" class="level-card cursor-pointer border-3 border-transparent bg-white p-3 rounded-xl premium-shadow flex flex-col justify-between transition-all duration-200 hover:scale-[1.02] active:scale-95 min-h-[105px]">
+                <div>
+                  <h4 class="font-bold text-slate-800 text-sm md:text-base">2A 基礎分數</h4>
+                  <p class="text-[10px] md:text-xs text-slate-400 mt-1 leading-tight">同分母與倍數通分，通分在 50 內</p>
+                </div>
+                <div class="flex justify-end mt-1">
+                  <div class="select-indicator w-5 h-5 rounded-full border border-slate-200 flex items-center justify-center"></div>
+                </div>
+              </div>
+              
+              <div onclick="selectLevel('2B')" id="btn-lv-2B" class="level-card cursor-pointer border-3 border-transparent bg-white p-3 rounded-xl premium-shadow flex flex-col justify-between transition-all duration-200 hover:scale-[1.02] active:scale-95 min-h-[105px]">
+                <div>
+                  <h4 class="font-bold text-slate-800 text-sm md:text-base">2B 生活通分</h4>
+                  <p class="text-[10px] md:text-xs text-slate-400 mt-1 leading-tight">生活高頻分母通分，通分在 100 內</p>
+                </div>
+                <div class="flex justify-end mt-1">
+                  <div class="select-indicator w-5 h-5 rounded-full border border-slate-200 flex items-center justify-center"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Level 3 Group -->
+          <div class="bg-purple-50/40 p-3.5 rounded-2xl border border-purple-100/50">
+            <div class="text-xs md:text-sm font-bold text-purple-700 mb-2.5 ml-1 flex items-center space-x-1.5">
+              <span>👑</span> <span>Level 3：數感魔王</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div onclick="selectLevel('3A')" id="btn-lv-3A" class="level-card cursor-pointer border-3 border-transparent bg-white p-3 rounded-xl premium-shadow flex flex-col justify-between transition-all duration-200 hover:scale-[1.02] active:scale-95 min-h-[105px]">
+                <div>
+                  <h4 class="font-bold text-slate-800 text-sm md:text-base">3A 心算超能力</h4>
+                  <p class="text-[10px] md:text-xs text-slate-400 mt-1 leading-tight">一折一倍、借位、平方差三大魔法</p>
+                </div>
+                <div class="flex justify-end mt-1">
+                  <div class="select-indicator w-5 h-5 rounded-full border border-slate-200 flex items-center justify-center"></div>
+                </div>
+              </div>
+              
+              <div onclick="selectLevel('3B')" id="btn-lv-3B" class="level-card cursor-pointer border-3 border-transparent bg-white p-3 rounded-xl premium-shadow flex flex-col justify-between transition-all duration-200 hover:scale-[1.02] active:scale-95 min-h-[105px]">
+                <div>
+                  <h4 class="font-bold text-slate-800 text-sm md:text-base">3B 終極魔術師</h4>
+                  <p class="text-[10px] md:text-xs text-slate-400 mt-1 leading-tight">分配率與精緻通分，極致數感挑戰</p>
+                </div>
+                <div class="flex justify-end mt-1">
+                  <div class="select-indicator w-5 h-5 rounded-full border border-slate-200 flex items-center justify-center"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- 步驟二：選擇題數 -->
+      <div class="mb-8 md:mb-12">
+        <label class="block text-sm md:text-base font-bold text-slate-500 mb-3 ml-1">步驟二：選擇挑戰題數</label>
+        <div class="grid grid-cols-4 gap-3 md:gap-4">
+          <button onclick="selectCount(10)" id="btn-count-10" class="count-btn py-3 md:py-4 rounded-xl font-bold text-base md:text-xl transition-all duration-150 border-2 bg-white text-slate-600 border-slate-200 hover:scale-[1.03] active:scale-95">10 題</button>
+          <button onclick="selectCount(20)" id="btn-count-20" class="count-btn py-3 md:py-4 rounded-xl font-bold text-base md:text-xl transition-all duration-150 border-2 bg-white text-slate-600 border-slate-200 hover:scale-[1.03] active:scale-95">20 題</button>
+          <button onclick="selectCount(30)" id="btn-count-30" class="count-btn py-3 md:py-4 rounded-xl font-bold text-base md:text-xl transition-all duration-150 border-2 bg-white text-slate-600 border-slate-200 hover:scale-[1.03] active:scale-95">30 題</button>
+          <button onclick="selectCount(50)" id="btn-count-50" class="count-btn py-3 md:py-4 rounded-xl font-bold text-base md:text-xl transition-all duration-150 border-2 bg-white text-slate-600 border-slate-200 hover:scale-[1.03] active:scale-95">50 題</button>
+        </div>
+      </div>
+
+      <!-- 開始按鈕 -->
+      <button onclick="startChallenge()" class="w-full py-4 md:py-5 bg-slate-800 text-white rounded-2xl font-bold text-lg md:text-2xl tracking-wide shadow-lg shadow-slate-200 transition-all duration-150 active:scale-95">
+        開始數學魔法挑戰 🚀
+      </button>
+    </div>
+
+    <!-- ==================== 畫面二：測驗進行中 ==================== -->
+    <div id="screen-quiz" class="hidden flex-1 flex flex-col justify-between py-2 md:py-4">
+      <!-- 上方 1/3: 資訊與進度 -->
+      <div class="mb-4">
+        <div class="flex items-center justify-between px-1 mb-2">
+          <div class="flex items-center space-x-2">
+            <span id="level-badge" class="px-2.5 py-1 text-xs md:text-sm font-extrabold rounded-lg text-white animate-pulse-soft"></span>
+            <span id="timer-text" class="text-sm md:text-base font-bold text-slate-500 flex items-center space-x-1">
+              ⏱️ 00:00
+            </span>
+          </div>
+          <button onclick="exitQuiz()" class="text-xs md:text-sm font-bold text-slate-400 hover:text-slate-600 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg transition-colors">
+            返回首頁
+          </button>
+        </div>
+
+        <!-- 題數進度指示線 -->
+        <div id="progress-bar-container" class="flex space-x-1 overflow-x-auto py-2 no-scrollbar">
+          <!-- 動態生成圓點或短線 -->
+        </div>
+      </div>
+
+      <!-- 中間 1/3: 答題與引導區 -->
+      <div class="flex-1 flex flex-col justify-center items-center px-1 py-2">
+        
+        <!-- 題目主展示卡片 -->
+        <div class="w-full bg-white rounded-3xl premium-shadow p-6 md:p-10 mb-4 relative overflow-hidden flex flex-col items-center justify-center border border-slate-100">
+          <!-- 題目文字/圖形化 -->
+          <div id="question-container" class="text-3xl md:text-5xl font-extrabold text-slate-800 tracking-wide text-center leading-relaxed">
+            <!-- 題目內容內容動態插入 -->
+          </div>
+
+          <!-- 魔法小提示區 (常駐小提示，引導思維) -->
+          <div id="hint-container" class="mt-3.5 md:mt-6 text-center text-xs md:text-base font-bold text-indigo-500 bg-indigo-50 px-3.5 py-2.5 md:py-4 rounded-xl border border-indigo-100/60 max-w-[90%] hidden">
+            <!-- 提示內容 -->
+          </div>
+
+          <!-- 第一階段：主輸入框 -->
+          <div id="main-input-area" class="mt-6 md:mt-8 flex justify-center items-center">
+            <!-- 整數或分數輸入格，點擊會聚焦 -->
+          </div>
+        </div>
+
+        <!-- 第二階段：原地展開的 思考小幫手 (思考與訂正提示卡) -->
+        <div id="helper-card" class="hidden w-full bg-amber-50/90 border border-amber-200 rounded-2xl p-4 md:p-6 mb-4 transition-all duration-300 scale-95 opacity-0">
+          <div class="flex items-center space-x-2 text-amber-800 mb-2.5">
+            <span class="text-lg">💡</span>
+            <h4 class="font-extrabold text-sm md:text-base tracking-wide">思考小幫手：我們一步一步來解開它！</h4>
+          </div>
+          <div id="steps-container" class="space-y-3">
+            <!-- 動態插入引導填空 -->
+          </div>
+        </div>
+
+        <!-- 提示語回饋 -->
+        <div id="feedback-bubble" class="h-8 md:h-12 text-center text-sm md:text-lg font-extrabold tracking-wide text-transparent transition-all duration-200">
+          --
+        </div>
+      </div>
+
+      <!-- 下方 1/3: 專屬虛擬鍵盤 -->
+      <div class="w-full bg-slate-100/90 backdrop-blur-md rounded-2xl p-2.5 md:p-4 premium-shadow border border-slate-200/50">
+        <div class="grid grid-cols-3 gap-2 md:gap-3">
+          <button onclick="pressKey('1')" class="key-btn py-3 md:py-5 bg-white hover:bg-slate-50 text-slate-700 font-extrabold text-xl md:text-3xl rounded-xl shadow-sm transition-transform active:scale-95">1</button>
+          <button onclick="pressKey('2')" class="key-btn py-3 md:py-5 bg-white hover:bg-slate-50 text-slate-700 font-extrabold text-xl md:text-3xl rounded-xl shadow-sm transition-transform active:scale-95">2</button>
+          <button onclick="pressKey('3')" class="key-btn py-3 md:py-5 bg-white hover:bg-slate-50 text-slate-700 font-extrabold text-xl md:text-3xl rounded-xl shadow-sm transition-transform active:scale-95">3</button>
+          <button onclick="pressKey('4')" class="key-btn py-3 md:py-5 bg-white hover:bg-slate-50 text-slate-700 font-extrabold text-xl md:text-3xl rounded-xl shadow-sm transition-transform active:scale-95">4</button>
+          <button onclick="pressKey('5')" class="key-btn py-3 md:py-5 bg-white hover:bg-slate-50 text-slate-700 font-extrabold text-xl md:text-3xl rounded-xl shadow-sm transition-transform active:scale-95">5</button>
+          <button onclick="pressKey('6')" class="key-btn py-3 md:py-5 bg-white hover:bg-slate-50 text-slate-700 font-extrabold text-xl md:text-3xl rounded-xl shadow-sm transition-transform active:scale-95">6</button>
+          <button onclick="pressKey('7')" class="key-btn py-3 md:py-5 bg-white hover:bg-slate-50 text-slate-700 font-extrabold text-xl md:text-3xl rounded-xl shadow-sm transition-transform active:scale-95">7</button>
+          <button onclick="pressKey('8')" class="key-btn py-3 md:py-5 bg-white hover:bg-slate-50 text-slate-700 font-extrabold text-xl md:text-3xl rounded-xl shadow-sm transition-transform active:scale-95">8</button>
+          <button onclick="pressKey('9')" class="key-btn py-3 md:py-5 bg-white hover:bg-slate-50 text-slate-700 font-extrabold text-xl md:text-3xl rounded-xl shadow-sm transition-transform active:scale-95">9</button>
+          <button onclick="pressKey('delete')" class="key-btn py-3 md:py-5 bg-amber-100 hover:bg-amber-200 text-amber-800 font-bold text-lg md:text-2xl rounded-xl shadow-sm flex items-center justify-center transition-transform active:scale-95">⌫ 清除</button>
+          <button onclick="pressKey('0')" class="key-btn py-3 md:py-5 bg-white hover:bg-slate-50 text-slate-700 font-extrabold text-xl md:text-3xl rounded-xl shadow-sm transition-transform active:scale-95">0</button>
+          <button onclick="pressKey('submit')" class="key-btn py-3 md:py-5 bg-gradient-to-br from-emerald-400 to-teal-500 text-white font-extrabold text-lg md:text-2xl rounded-xl shadow-md shadow-teal-100 transition-transform active:scale-95 flex items-center justify-center">確定 ✅</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 畫面三：成績單結算 ==================== -->
+    <div id="screen-report" class="hidden flex-1 flex flex-col justify-center py-6 md:py-10">
+      <div class="text-center mb-6 md:mb-10">
+        <div class="inline-block bg-emerald-100 text-emerald-600 px-5 py-2 rounded-full text-base md:text-lg font-extrabold mb-4 animate-pulse-soft">
+          🎉 挑戰完全通關！
+        </div>
+        <h2 class="text-3xl md:text-4xl font-extrabold text-slate-800">數感大魔術師誕生</h2>
+        <p class="text-slate-500 mt-1 text-sm md:text-base">你成功馴服了所有數字魔獸！</p>
+      </div>
+
+      <!-- 成績卡片 -->
+      <div class="bg-white rounded-3xl premium-shadow p-6 md:p-8 mb-8 border border-slate-100 space-y-5">
+        <!-- 核心指標一：完美過關率 (金色星星) -->
+        <div class="flex items-center justify-between p-3.5 bg-gradient-to-r from-amber-50 to-orange-50 rounded-2xl border border-amber-100">
+          <div class="flex items-center space-x-3.5">
+            <span class="text-3xl md:text-4xl">✨</span>
+            <div>
+              <h4 class="font-extrabold text-slate-800 text-base md:text-lg">完美過關率</h4>
+              <p class="text-xs md:text-sm text-slate-400 mt-0.5">初次答對的金色星星</p>
+            </div>
+          </div>
+          <div class="text-right">
+            <span id="gold-accuracy" class="text-2xl md:text-3xl font-black text-amber-500">80%</span>
+            <div id="gold-star-count" class="text-xs md:text-sm text-amber-600 font-bold mt-0.5">8 / 10 題</div>
+          </div>
+        </div>
+
+        <!-- 核心指標二：總通關率 (綠色剔號) -->
+        <div class="flex items-center justify-between p-3.5 bg-gradient-to-r from-emerald-50 to-teal-50 rounded-2xl border border-emerald-100">
+          <div class="flex items-center space-x-3.5">
+            <span class="text-3xl md:text-4xl">🎯</span>
+            <div>
+              <h4 class="font-extrabold text-slate-800 text-base md:text-lg">最終通關率</h4>
+              <p class="text-xs md:text-sm text-slate-400 mt-0.5">完全訂正至對為止</p>
+            </div>
+          </div>
+          <div class="text-right">
+            <span class="text-2xl md:text-3xl font-black text-emerald-500">100%</span>
+            <div class="text-xs md:text-sm text-emerald-600 font-bold mt-0.5">零未解題</div>
+          </div>
+        </div>
+
+        <!-- 核心指標三：耗時 -->
+        <div class="flex items-center justify-between p-3.5 bg-gradient-to-r from-indigo-50 to-blue-50 rounded-2xl border border-indigo-100">
+          <div class="flex items-center space-x-3.5">
+            <span class="text-3xl md:text-4xl">⏱️</span>
+            <div>
+              <h4 class="font-extrabold text-slate-800 text-base md:text-lg">時間記錄</h4>
+              <p class="text-xs md:text-sm text-slate-400 mt-0.5">計算速度與熟練度</p>
+            </div>
+          </div>
+          <div class="text-right">
+            <span id="total-time-report" class="text-xl md:text-2xl font-black text-indigo-600">03:45</span>
+            <div id="avg-time-report" class="text-xs md:text-sm text-indigo-500 font-bold mt-0.5">平均 22 秒/題</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 回饋心靈雞湯 (心理學激勵語) -->
+      <div class="bg-indigo-50/50 rounded-2xl p-4 md:p-6 border border-indigo-100 mb-8 text-center">
+        <p id="motivational-message" class="text-indigo-800 font-bold text-sm md:text-base leading-relaxed"></p>
+      </div>
+
+      <!-- 再挑戰按鈕 -->
+      <button onclick="resetApp()" class="w-full py-4 md:py-5 bg-slate-800 text-white rounded-2xl font-bold text-lg md:text-2xl tracking-wide shadow-lg hover:scale-[1.01] active:scale-95 transition-transform">
+        再次接受挑戰 🔄
+      </button>
+    </div>
+
+  </div>
+
+  <!-- 煙火慶祝畫布 (覆蓋在結算畫面底層) -->
+  <canvas id="fireworks-canvas" class="fixed inset-0 pointer-events-none z-50 hidden"></canvas>
+
+  <!-- ==================== 核心邏輯 JavaScript ==================== -->
+  <script>
+    const state = {
+      screen: 'intro', // intro, quiz, report
+      level: '1A',     // 預設為最簡單的 '1A'
+      totalQuestions: 10,
+      currentQuestionIndex: 0,
+      questions: [],
+      
+      // 計時器
+      timerInterval: null,
+      elapsedSeconds: 0,
+      
+      // 作答統計
+      answersLog: [], // 格式: { firstTryCorrect: true/false, attempts: 1, timeTaken: 12 }
+      questionStartTime: 0,
+      
+      // 當前題目細節狀態
+      phase: 1, // 1 = 初次答題, 2 = 思考小幫手步驟引導
+      activeStepIndex: 0, // 當前在解的思考步驟
+      userInputs: {}, // 儲存使用者輸入: { main: '12', main_num: '1', main_den: '2', step0_num: '3'... }
+      activeInputKey: null, // 鍵盤輸入的焦點 key
+      
+      // 🚀 關鍵防禦機制：防點擊過載鎖 / 轉換鎖
+      isTransitioning: false
+    };
+
+    function getGCD(a, b) {
+      a = Math.abs(a); b = Math.abs(b);
+      while (b) { let t = b; b = a % b; a = t; }
+      return a;
+    }
+
+    function getLCM(a, b) {
+      return (a * b) / getGCD(a, b);
+    }
+
+    // 隨機整數產生
+    function randomRange(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    // 高相容性隨機浮點數產生器，用來優化煙火物理運算
+    function randomFloat(min, max) {
+      return Math.random() * (max - min) + min;
+    }
+
+    // 100% 舊款設備相容補零函式（避開 ES2017 .padStart 致命地雷）
+    function padZero(num) {
+      return num < 10 ? '0' + num : num.toString();
+    }
+
+    // 分數 HTML 渲染輔助
+    function renderFractionHtml(num, den) {
+      return `<span class="inline-flex flex-col items-center justify-center align-middle mx-1">
+        <span class="text-base font-bold leading-none pb-0.5 text-blue-600">${num}</span>
+        <span class="w-5 h-0.5 bg-slate-700 my-0.5"></span>
+        <span class="text-base font-bold leading-none pt-0.5 text-slate-600">${den}</span>
+      </span>`;
+    }
+
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let audioCtx = null;
+
+    function playSound(type) {
+      try {
+        if (!audioCtx) audioCtx = new AudioCtx();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        const now = audioCtx.currentTime;
+
+        if (type === 'correct') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(523.25, now); // C5
+          osc.frequency.setValueAtTime(659.25, now + 0.08); // E5
+          osc.frequency.setValueAtTime(783.99, now + 0.16); // G5
+          osc.frequency.setValueAtTime(1046.50, now + 0.24); // C6
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+          osc.start(now);
+          osc.stop(now + 0.45);
+        } else if (type === 'incorrect') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(261.63, now); // C4
+          osc.frequency.exponentialRampToValueAtTime(150.00, now + 0.25);
+          gain.gain.setValueAtTime(0.15, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.start(now);
+          osc.stop(now + 0.25);
+        } else if (type === 'tap') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(500, now);
+          gain.gain.setValueAtTime(0.04, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+          osc.start(now);
+          osc.stop(now + 0.05);
+        } else if (type === 'complete') {
+          const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51, 1567.98, 2093.00];
+          notes.forEach((freq, idx) => {
+            const osc2 = audioCtx.createOscillator();
+            const gain2 = audioCtx.createGain();
+            osc2.type = 'triangle';
+            osc2.frequency.setValueAtTime(freq, now + idx * 0.07);
+            osc2.connect(gain2);
+            gain2.connect(audioCtx.destination);
+            gain2.gain.setValueAtTime(0.08, now + idx * 0.07);
+            gain2.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.07 + 0.35);
+            osc2.start(now + idx * 0.07);
+            osc2.stop(now + idx * 0.07 + 0.35);
+          });
+        }
+      } catch (e) {
+        console.log('音效啟動受限：', e);
+      }
+    }
+
+    function generateQuestionSet(level, count) {
+      const qSet = [];
+      for (let i = 0; i < count; i++) {
+        qSet.push(createQuestion(level, i));
+      }
+      return qSet;
+    }
+
+    function createQuestion(level, idx) {
+      if (level === '1A') {
+        if (idx % 2 === 0) {
+          // 1A 加減法去公式化：純粹隨機，總和小於 100，差大於 0
+          const isAddition = Math.random() > 0.5;
+          let a, b, op, ans;
+          if (isAddition) {
+            a = randomRange(10, 80);
+            b = randomRange(10, 99 - a);
+            op = '+';
+            ans = a + b;
+          } else {
+            a = randomRange(20, 99);
+            b = randomRange(10, a - 1);
+            op = '-';
+            ans = a - b;
+          }
+          return {
+            type: 'integer',
+            questionHtml: `<span class="text-indigo-600">${a}</span> ${op} <span class="text-slate-700">${b}</span>`,
+            correctAnswer: ans,
+            hint: "💡 放輕鬆！這是一般的心算熱身題喔，算算看吧！",
+            steps: [
+              {
+                text: `請直接算出：${a} ${op} ${b}`,
+                mathHtml: `<span class="font-extrabold text-indigo-600">${a} ${op} ${b}</span> = `,
+                inputKey: 'step0',
+                correct: ans,
+                type: 'integer'
+              }
+            ]
+          };
+        } else {
+          // 1A 乘除法：使用高頻倍數牌組，融入 24 系列為後續關卡完美預熱
+          // 💡 調整重點：謎題化引導提示，絕不直接暴雷答案數字！
+          const pairs = [
+            { a: 24, b: 2, op: '×', ans: 48, hint: "💡 一天是 24 小時，那麼「兩天」一共有幾個小時呢？" },
+            { a: 24, b: 3, op: '×', ans: 72, hint: "💡 一天有 24 小時，如果過了「三天」，總共是幾個小時呢？" },
+            { a: 24, b: 4, op: '×', ans: 96, hint: "💡 一天 24 小時。那「四天」一共有多少個小時？（差一點點就滿 100 小時囉！）" },
+            { a: 48, b: 24, op: '÷', ans: 2, hint: "💡 48 小時剛好是「幾天」呢？想一想，一天有 24 小時唷！" },
+            { a: 72, b: 24, op: '÷', ans: 3, hint: "💡 72 小時相當於「幾天」呢？一天的長度是 24 小時唷！" },
+            { a: 96, b: 24, op: '÷', ans: 4, hint: "💡 累積了 96 小時，這相當於「幾天」的時間？（一天是 24 小時）" },
+            { a: 13, b: 2, op: '×', ans: 26, hint: "💡 撲克牌（不含鬼牌）共有 52 張，紅牌（紅心和方塊）剛好佔了「一半」，請問是多少張？" },
+            { a: 13, b: 3, op: '×', ans: 39, hint: "💡 試著拆開想：10 的 3 倍是 30，3 的 3 倍是 9，兩個合起來是？" },
+            { a: 13, b: 4, op: '×', ans: 52, hint: "💡 撲克牌有 4 種花色，每種花色各有 13 張（A 到 K）。一整副牌（不含鬼牌）共有幾張？" },
+            { a: 26, b: 2, op: '×', ans: 52, hint: "💡 26 乘兩倍。這剛好也是一整副撲克牌（不含鬼牌）的總張數喔！" },
+            { a: 15, b: 2, op: '×', ans: 30, hint: "💡 鐘面走過「半圈」代表半小時，請問半小時是「幾分鐘」呢？" },
+            { a: 15, b: 3, op: '×', ans: 45, hint: "💡 鐘面走過四分之三圈（有 3 個 15 分鐘），請問這是「幾分鐘」？" },
+            { a: 15, b: 4, op: '×', ans: 60, hint: "💡 「一整個小時」有幾分鐘？想一想，15 分鐘走 4 次就是一整圈喔！" },
+            { a: 17, b: 2, op: '×', ans: 34, hint: "💡 試著拆開想：10 乘 2 加上 7 乘 2，合起來是？" },
+            { a: 17, b: 3, op: '×', ans: 51, hint: "💡 這個答案只比 50 「多一點點」，是一個非常奇妙的質數倍數！" },
+            { a: 25, b: 2, op: '×', ans: 50, hint: "💡 存錢筒裡有「兩個」25 元硬幣，合起來是多少元？" },
+            { a: 25, b: 3, op: '×', ans: 75, hint: "💡 買玩具付了「三個」25 元硬幣，代表總共付了多少元？" },
+            { a: 50, b: 2, op: '×', ans: 100, hint: "💡 「兩個」50 元硬幣，可以換成一張多少面額的百元大鈔？" },
+            { a: 52, b: 13, op: '÷', ans: 4, hint: "💡 一副撲克牌有 52 張，每種花色有 13 張。請問一共有「幾種花色」？" },
+            { a: 39, b: 13, op: '÷', ans: 3, hint: "💡 如果 13 張牌算成一組，39 張牌可以分成「幾組」？" },
+            { a: 75, b: 25, op: '÷', ans: 3, hint: "💡 75 元可以換成「幾個」25 元的硬幣呢？" },
+            { a: 60, b: 15, op: '÷', ans: 4, hint: "💡 一小時 60 分鐘。如果每 15 分鐘算一個刻度，一小時可以平分成「幾個刻度」？" }
+          ];
+          
+          // 🚀 核心修正：改為 100% 隨機數選取，杜絕 modulo 計算導致的 24 偏誤
+          const selected = pairs[Math.floor(Math.random() * pairs.length)];
+          return {
+            type: 'integer',
+            questionHtml: `<span class="text-indigo-600">${selected.a}</span> ${selected.op} <span class="text-slate-700">${selected.b}</span>`,
+            correctAnswer: selected.ans,
+            hint: selected.hint,
+            steps: [
+              {
+                text: `請直接算出：${selected.a} ${selected.op} ${selected.b}`,
+                mathHtml: `<span class="font-extrabold text-indigo-600">${selected.a} ${selected.op} ${selected.b}</span> = `,
+                inputKey: 'step0',
+                correct: selected.ans,
+                type: 'integer'
+              }
+            ]
+          };
+        }
+        
+      } else if (level === '1B') {
+        // Lv 1B: 括號大挑戰，加上「心算最終結果不超過 100」硬性安全限制
+        const patterns = [
+          // 1. (A + B) * C <= 100
+          () => {
+            let A, B, C, sum;
+            let attempts = 0;
+            while (attempts < 100) {
+              C = randomRange(2, 5);
+              sum = randomRange(5, Math.floor(100 / C));
+              if (sum >= 4) {
+                A = randomRange(2, sum - 2);
+                B = sum - A;
+                break;
+              }
+              attempts++;
+            }
+            if (attempts >= 100) { A = 10; B = 10; C = 4; sum = 20; }
+            return {
+              type: 'integer',
+              questionHtml: `( <span class="text-indigo-600">${A}</span> + <span class="text-indigo-600">${B}</span> ) × <span class="text-slate-700">${C}</span>`,
+              correctAnswer: sum * C,
+              steps: [
+                {
+                  text: `先算括號裡面的加法：${A} + ${B}`,
+                  mathHtml: `<span class="font-extrabold text-indigo-600">${A} + ${B}</span> = `,
+                  inputKey: 'step0',
+                  correct: sum,
+                  type: 'integer'
+                },
+                {
+                  text: `將得到的答案與外面的 ${C} 相乘：`,
+                  mathHtml: `<span class="font-extrabold text-emerald-600">${sum} × ${C}</span> = `,
+                  inputKey: 'step1',
+                  correct: sum * C,
+                  type: 'integer'
+                }
+              ]
+            };
+          },
+          // 2. (A - B) ÷ C (答案絕對小於 100)
+          () => {
+            const C = randomRange(2, 6);
+            const diff = C * randomRange(2, 8); // A-B 最大 48
+            const B = randomRange(3, 15);
+            const A = diff + B;
+            return {
+              type: 'integer',
+              questionHtml: `( <span class="text-indigo-600">${A}</span> - <span class="text-indigo-600">${B}</span> ) ÷ <span class="text-slate-700">${C}</span>`,
+              correctAnswer: diff / C,
+              steps: [
+                {
+                  text: `先算括號裡面的減法：${A} - ${B}`,
+                  mathHtml: `<span class="font-extrabold text-indigo-600">${A} - ${B}</span> = `,
+                  inputKey: 'step0',
+                  correct: diff,
+                  type: 'integer'
+                },
+                {
+                  text: `將得到的答案除以 ${C}：`,
+                  mathHtml: `<span class="font-extrabold text-emerald-600">${diff} ÷ ${C}</span> = `,
+                  inputKey: 'step1',
+                  correct: diff / C,
+                  type: 'integer'
+                }
+              ]
+            };
+          },
+          // 3. A * B + C <= 100
+          () => {
+            let A, B, C;
+            let attempts = 0;
+            while (attempts < 100) {
+              A = randomRange(3, 10);
+              B = randomRange(3, 9);
+              if (A * B < 85) {
+                C = randomRange(5, 100 - A * B);
+                break;
+              }
+              attempts++;
+            }
+            if (attempts >= 100) { A = 8; B = 8; C = 20; }
+            const prod = A * B;
+            return {
+              type: 'integer',
+              questionHtml: `<span class="text-indigo-600">${A}</span> × <span class="text-indigo-600">${B}</span> + <span class="text-slate-700">${C}</span>`,
+              correctAnswer: prod + C,
+              steps: [
+                {
+                  text: `根據「先乘除、後加減」，先算乘法：${A} × ${B}`,
+                  mathHtml: `<span class="font-extrabold text-indigo-600">${A} × ${B}</span> = `,
+                  inputKey: 'step0',
+                  correct: prod,
+                  type: 'integer'
+                },
+                {
+                  text: `再加上後面的 ${C}：`,
+                  mathHtml: `<span class="font-extrabold text-emerald-600">${prod} + ${C}</span> = `,
+                  inputKey: 'step1',
+                  correct: prod + C,
+                  type: 'integer'
+                }
+              ]
+            };
+          }
+        ];
+        // 🚀 改為完全隨機抽取模板
+        return patterns[Math.floor(Math.random() * patterns.length)]();
+        
+      } else if (level === '2A') {
+        // Lv 2A: 同分母或倍數通分，通分在 50 內
+        const samePairs = [[3, 3], [4, 4], [5, 5], [6, 6], [8, 8], [10, 10]];
+        const diffPairs = [
+          [2, 4], [3, 6], [4, 8], [5, 10], [6, 12], [8, 16], [10, 20], [12, 24], [15, 30], [25, 50], // 2倍關係
+          [2, 6], [3, 9], [4, 12], [5, 15], [6, 18], [10, 30], [15, 45], // 3倍關係
+          [2, 8], [3, 12], [4, 16], [5, 20], [6, 24], [8, 32], [10, 40]  // 4倍關係
+        ];
+        
+        // 🚀 改為完全隨機比重選取
+        const pair = (Math.random() < 0.3) ? samePairs[Math.floor(Math.random() * samePairs.length)] : diffPairs[Math.floor(Math.random() * diffPairs.length)];
+        
+        let d1 = pair[0];
+        let d2 = pair[1];
+        const lcm = Math.max(d1, d2);
+        
+        const presentationOrder = Math.random() > 0.5;
+        const dLeft = presentationOrder ? d1 : d2;
+        const dRight = presentationOrder ? d2 : d1;
+        
+        const nLeft = randomRange(1, dLeft - 1);
+        const nRight = randomRange(1, dRight - 1);
+        
+        const vLeft = nLeft * (lcm / dLeft);
+        const vRight = nRight * (lcm / dRight);
+        
+        let op = Math.random() > 0.5 ? '+' : '-';
+        let ansNum, ansDen;
+        
+        if (op === '-' && vLeft < vRight) {
+          op = '+';
+        }
+        
+        if (op === '+') {
+          ansNum = vLeft + vRight;
+        } else {
+          ansNum = vLeft - vRight;
+        }
+        ansDen = lcm;
+        
+        if (d1 === d2) {
+          return {
+            type: 'fraction',
+            questionHtml: `<div class="flex items-center space-x-2 text-2xl font-bold">
+              ${renderFractionHtml(nLeft, lcm)} <span class="mx-1">${op}</span> ${renderFractionHtml(nRight, lcm)}
+            </div>`,
+            correctAnswer: { num: ansNum, den: ansDen },
+            hint: "💡 這題的分母一模一樣！不需要通分，直接計算分子的加減就可以了！",
+            steps: [
+              {
+                text: `分母相同，直接把分子相加減：${nLeft} ${op} ${nRight}`,
+                mathHtml: `分子：${nLeft} ${op} ${nRight} = `,
+                inputKey: 'step0',
+                correct: ansNum,
+                type: 'integer'
+              }
+            ]
+          };
+        } else {
+          if (dLeft === lcm) {
+            const factor = lcm / dRight;
+            const expandedNum = nRight * factor;
+            return {
+              type: 'fraction',
+              questionHtml: `<div class="flex items-center space-x-2 text-2xl font-bold">
+                ${renderFractionHtml(nLeft, dLeft)} <span class="mx-1">${op}</span> ${renderFractionHtml(nRight, dRight)}
+              </div>`,
+              correctAnswer: { num: ansNum, den: ansDen },
+              hint: `💡 發現了嗎？大分母 ${lcm} 是小分母 ${dRight} 的 ${factor} 倍！只要把右邊分數乘以 ${factor} 就能通分囉！`,
+              steps: [
+                {
+                  text: `把分母較小的分數擴分（分子和分母同時乘以 ${factor}）：`,
+                  mathHtml: `${renderFractionHtml(nRight, dRight)} = `,
+                  inputKey: 'step0',
+                  correct: { num: expandedNum, den: lcm },
+                  type: 'fraction'
+                },
+                {
+                  text: `通分完成，把分子相加減（分母維持 ${lcm}）：`,
+                  mathHtml: `${renderFractionHtml(nLeft, lcm)} ${op} ${renderFractionHtml(expandedNum, lcm)} = `,
+                  inputKey: 'step1',
+                  correct: { num: ansNum, den: lcm },
+                  type: 'fraction'
+                }
+              ]
+            };
+          } else {
+            const factor = lcm / dLeft;
+            const expandedNum = nLeft * factor;
+            return {
+              type: 'fraction',
+              questionHtml: `<div class="flex items-center space-x-2 text-2xl font-bold">
+                ${renderFractionHtml(nLeft, dLeft)} <span class="mx-1">${op}</span> ${renderFractionHtml(nRight, dRight)}
+              </div>`,
+              correctAnswer: { num: ansNum, den: ansDen },
+              hint: `💡 發現了嗎？大分母 ${lcm} 是小分母 ${dLeft} 的 ${factor} 倍！只要把左邊分數乘以 ${factor} 就能通分囉！`,
+              steps: [
+                {
+                  text: `把分母較小的分數擴分（分子 and 分母同時乘以 ${factor}）：`,
+                  mathHtml: `${renderFractionHtml(nLeft, dLeft)} = `,
+                  inputKey: 'step0',
+                  correct: { num: expandedNum, den: lcm },
+                  type: 'fraction'
+                },
+                {
+                  text: `通分完成，把分子相加減（分母維持 ${lcm}）：`,
+                  mathHtml: `${renderFractionHtml(expandedNum, lcm)} ${op} ${renderFractionHtml(nRight, lcm)} = `,
+                  inputKey: 'step1',
+                  correct: { num: ansNum, den: lcm },
+                  type: 'fraction'
+                }
+              ]
+            };
+          }
+        }
+        
+      } else if (level === '2B') {
+        // Lv 2B: 生活通分，雙重限制：LCM 小於 100。且非倍數關係 LCM 只要 > 50，分子強制設為 1，達到完美「認知卸載」
+        const patterns = [
+          () => {
+            const getValidLv2FractionPair = () => {
+              const dens = [2, 3, 4, 5, 6, 8, 10, 12, 15, 16, 20, 24, 25, 30, 50];
+              let attempts = 0;
+              while (attempts < 500) {
+                const d1 = dens[randomRange(0, dens.length - 1)];
+                const d2 = dens[randomRange(0, dens.length - 1)];
+                if (d1 === d2) continue;
+                const gcd = getGCD(d1, d2);
+                const lcm = getLCM(d1, d2);
+                if (lcm > 100) continue;
+                const isMultiple = (d1 % d2 === 0 || d2 % d1 === 0);
+                const sharesFactor = (gcd > 1);
+                const isSimpleCoprime = (gcd === 1 && (d1 === 2 || d1 === 3 || d2 === 2 || d2 === 3) && lcm <= 30);
+                if (isMultiple || sharesFactor || isSimpleCoprime) {
+                  return [d1, d2];
+                }
+                attempts++;
+              }
+              return [4, 8];
+            };
+
+            const pair = getValidLv2FractionPair();
+            const d1 = pair[0];
+            const d2 = pair[1];
+            const lcm = getLCM(d1, d2);
+            const isMultiple = (d1 % d2 === 0 || d2 % d1 === 0);
+            
+            let n1, n2;
+            // 💡 特色設計：非倍數關係且大通分，分子強制設為 1
+            if (!isMultiple && lcm > 50) {
+              n1 = 1;
+              n2 = 1;
+            } else {
+              n1 = randomRange(1, d1 - 1);
+              n2 = randomRange(1, d2 - 1);
+            }
+            
+            const v1 = n1 * (lcm / d1);
+            const v2 = n2 * (lcm / d2);
+            
+            let op = Math.random() > 0.5 ? '+' : '-';
+            let ansNum, ansDen;
+            if (op === '+') {
+              ansNum = v1 + v2;
+              ansDen = lcm;
+            } else {
+              if (v1 > v2) {
+                ansNum = v1 - v2;
+                ansDen = lcm;
+              } else {
+                ansNum = v1 + v2;
+                ansDen = lcm; // 100% 確保 ansDen 設定好，消滅 undefined bug
+                return {
+                  type: 'fraction',
+                  questionHtml: `<div class="flex items-center space-x-2 text-2xl font-bold">
+                    ${renderFractionHtml(n1, d1)} <span class="mx-1">+</span> ${renderFractionHtml(n2, d2)}
+                  </div>`,
+                  correctAnswer: { num: ansNum, den: ansDen },
+                  steps: [
+                    {
+                      text: `找公分母 ${lcm}。將左邊的分數通分：`,
+                      mathHtml: `${renderFractionHtml(n1, d1)} = `,
+                      inputKey: 'step0',
+                      correct: { num: v1, den: lcm },
+                      type: 'fraction'
+                    },
+                    {
+                      text: `將右邊的分數通分：`,
+                      mathHtml: `${renderFractionHtml(n2, d2)} = `,
+                      inputKey: 'step1',
+                      correct: { num: v2, den: lcm },
+                      type: 'fraction'
+                    },
+                    {
+                      text: `通分後相加：`,
+                      mathHtml: `${renderFractionHtml(v1, lcm)} + ${renderFractionHtml(v2, lcm)} = `,
+                      inputKey: 'step2',
+                      correct: { num: ansNum, den: ansDen },
+                      type: 'fraction'
+                    }
+                  ]
+                };
+              }
+            }
+            
+            return {
+              type: 'fraction',
+              questionHtml: `<div class="flex items-center space-x-2 text-2xl font-bold">
+                ${renderFractionHtml(n1, d1)} <span class="mx-1">${op}</span> ${renderFractionHtml(n2, d2)}
+              </div>`,
+              correctAnswer: { num: ansNum, den: ansDen },
+              steps: [
+                {
+                  text: `找公分母 ${lcm}。將左邊的分數通分：`,
+                  mathHtml: `${renderFractionHtml(n1, d1)} = `,
+                  inputKey: 'step0',
+                  correct: { num: v1, den: lcm },
+                  type: 'fraction'
+                },
+                {
+                  text: `將右邊的分數通分：`,
+                  mathHtml: `${renderFractionHtml(n2, d2)} = `,
+                  inputKey: 'step1',
+                  correct: { num: v2, den: lcm },
+                  type: 'fraction'
+                },
+                {
+                  text: `通分後相加減：`,
+                  mathHtml: `${renderFractionHtml(v1, lcm)} ${op} ${renderFractionHtml(v2, lcm)} = `,
+                  inputKey: 'step2',
+                  correct: { num: ansNum, den: ansDen },
+                  type: 'fraction'
+                }
+              ]
+            };
+          },
+          () => {
+            const ds = [3, 4, 5, 6, 8, 10, 12, 15, 20];
+            const d = ds[idx % ds.length];
+            const mult = randomRange(2, 5);
+            const integer = d * mult;
+            const n = randomRange(1, d - 1);
+            const ansVal = mult * n;
+            
+            return {
+              type: 'integer',
+              questionHtml: `<span class="text-indigo-600">${integer}</span> × ${renderFractionHtml(n, d)}`,
+              correctAnswer: ansVal,
+              steps: [
+                {
+                  text: `先約分：整數 ${integer} 與分母 ${d} 約分，${integer} ÷ ${d} 得到：`,
+                  mathHtml: `${integer} ÷ ${d} = `,
+                  inputKey: 'step0',
+                  correct: mult,
+                  type: 'integer'
+                },
+                {
+                  text: `再用剛才的數字乘上分子 ${n}：`,
+                  mathHtml: `${mult} × ${n} = `,
+                  inputKey: 'step1',
+                  correct: ansVal,
+                  type: 'integer'
+                }
+              ]
+            };
+          }
+        ];
+        // 🚀 改為完全隨機抽取模板
+        return patterns[Math.floor(Math.random() * patterns.length)]();
+        
+      } else if (level === '3A') {
+        const patterns = [
+          () => {
+            const pairs = [
+              { even: 12, odd5: 35, ans: 420, half: 6, double: 70 },
+              { even: 16, odd5: 25, ans: 400, half: 8, double: 50 },
+              { even: 14, odd5: 15, ans: 210, half: 7, double: 30 },
+              { even: 18, odd5: 15, ans: 270, half: 9, double: 30 },
+              { even: 12, odd5: 45, ans: 540, half: 6, double: 90 },
+              { even: 16, odd5: 15, ans: 240, half: 8, double: 30 }
+            ];
+            const selected = pairs[randomRange(0, pairs.length - 1)];
+            return {
+              type: 'integer',
+              questionHtml: `<span class="text-indigo-600">${selected.even}</span> × <span class="text-indigo-600">${selected.odd5}</span>`,
+              correctAnswer: selected.ans,
+              hint: "🔮 一折一倍法：把左邊偶數砍半，右邊奇數加倍，心算秒變簡單！",
+              steps: [
+                {
+                  text: `左邊砍半得 ${selected.half}，右邊加倍得 ${selected.double}，重新寫成乘法：`,
+                  mathHtml: `<span class="font-extrabold text-indigo-600">${selected.half} × ${selected.double}</span> = `,
+                  inputKey: 'step0',
+                  correct: selected.ans,
+                  type: 'integer'
+                }
+              ]
+            };
+          },
+          () => {
+            const pairs = [
+              { base: 6, near: 49, ans: 294, round: 50, mult: 300 },
+              { base: 7, near: 19, ans: 133, round: 20, mult: 140 },
+              { base: 8, near: 29, ans: 232, round: 30, mult: 240 },
+              { base: 5, near: 39, ans: 195, round: 40, mult: 200 },
+              { base: 9, near: 19, ans: 171, round: 20, mult: 180 },
+              { base: 4, near: 89, ans: 356, round: 90, mult: 360 }
+            ];
+            const selected = pairs[randomRange(0, pairs.length - 1)];
+            return {
+              type: 'integer',
+              questionHtml: `<span class="text-indigo-600">${selected.base}</span> × <span class="text-indigo-600">${selected.near}</span>`,
+              correctAnswer: selected.ans,
+              hint: "🔮 借位分配律：把接近整十的數（如 49）先當作 50 乘，再把多乘的部分減掉！",
+              steps: [
+                {
+                  text: `先算整十相乘：${selected.base} × ${selected.round}`,
+                  mathHtml: `<span class="font-extrabold text-indigo-600">${selected.base} × ${selected.round}</span> = `,
+                  inputKey: 'step0',
+                  correct: selected.mult,
+                  type: 'integer'
+                },
+                {
+                  text: `減去多算的一個 ${selected.base}：`,
+                  mathHtml: `<span class="font-extrabold text-emerald-600">${selected.mult} - ${selected.base}</span> = `,
+                  inputKey: 'step1',
+                  correct: selected.ans,
+                  type: 'integer'
+                }
+              ]
+            };
+          },
+          () => {
+            const pairs = [
+              { num1: 19, num2: 21, ans: 399, mid: 20, midSq: 400 },
+              { num1: 29, num2: 31, ans: 899, mid: 30, midSq: 900 },
+              { num1: 9, num2: 11, ans: 99, mid: 10, midSq: 100 },
+              { num1: 14, num2: 16, ans: 224, mid: 15, midSq: 225 }
+            ];
+            const selected = pairs[randomRange(0, pairs.length - 1)];
+            return {
+              type: 'integer',
+              questionHtml: `<span class="text-indigo-600">${selected.num1}</span> × <span class="text-indigo-600">${selected.num2}</span>`,
+              correctAnswer: selected.ans,
+              hint: "🔮 對稱平方差：這兩個數中間夾著好算整十數！答案是：中間數平方減 1！",
+              steps: [
+                {
+                  text: `算出中間數 ${selected.mid} 的自乘（${selected.mid} × ${selected.mid}）：`,
+                  mathHtml: `<span class="font-extrabold text-indigo-600">${selected.mid} × ${selected.mid}</span> = `,
+                  inputKey: 'step0',
+                  correct: selected.midSq,
+                  type: 'integer'
+                },
+                {
+                  text: `扣除 1 得到最終答案：`,
+                  mathHtml: `<span class="font-extrabold text-emerald-600">${selected.midSq} - 1</span> = `,
+                  inputKey: 'step1',
+                  correct: selected.ans,
+                  type: 'integer'
+                }
+              ]
+            };
+          }
+        ];
+        // 🚀 改為完全隨機選取
+        return patterns[Math.floor(Math.random() * patterns.length)]();
+        
+      } else {
+        // Lv 3B: 終極魔術師。徹底重構出題庫：時間系、錢幣系、撲克牌系與11/7的高雅生活分數心算
+        const patterns = [
+          // 1. 時間 / 度量衡倍數分配律秒殺系列 (24, 48, 72, 96)
+          () => {
+            const list = [
+              { integer: 48, n1: 1, d1: 12, n2: 3, d2: 24, term1: 4, term2: 6, ans: 10, hint: "🔮 時間魔法：一天 24 小時，兩天 48 小時。利用分配律分別和 12、24 約分吧！" },
+              { integer: 72, n1: 1, d1: 24, n2: 1, d2: 8, term1: 3, term2: 9, ans: 12, hint: "🔮 時間魔法：三天 72 小時。利用分配率讓 72 分別與分母約分，會變得非常好算哦！" },
+              { integer: 96, n1: 1, d1: 12, n2: 1, d2: 16, term1: 8, term2: 6, ans: 14, hint: "🔮 時間魔法：四天 96 小時。先算約分，96÷12 和 96÷16 算完再相加！" }
+            ];
+            const sel = list[Math.floor(Math.random() * list.length)];
+            return {
+              type: 'integer',
+              questionHtml: `<span class="text-slate-800">${sel.integer}</span> × ( ${renderFractionHtml(sel.n1, sel.d1)} + ${renderFractionHtml(sel.n2, sel.d2)} )`,
+              correctAnswer: sel.ans,
+              hint: sel.hint,
+              steps: [
+                {
+                  text: `計算第一項分配律乘法：${sel.integer} × ${renderFractionHtml(sel.n1, sel.d1)}：`,
+                  mathHtml: `${sel.integer} × ${renderFractionHtml(sel.n1, sel.d1)} = `,
+                  inputKey: 'step0',
+                  correct: sel.term1,
+                  type: 'integer'
+                },
+                {
+                  text: `計算第二項分配律乘法：${sel.integer} × ${renderFractionHtml(sel.n2, sel.d2)}：`,
+                  mathHtml: `${sel.integer} × ${renderFractionHtml(sel.n2, sel.d2)} = `,
+                  inputKey: 'step1',
+                  correct: sel.term2,
+                  type: 'integer'
+                },
+                {
+                  text: `將兩項約分得到的整數加起來：`,
+                  mathHtml: `${sel.term1} + ${sel.term2} = `,
+                  inputKey: 'step2',
+                  correct: sel.ans,
+                  type: 'integer'
+                }
+              ]
+            };
+          },
+          // 2. 錢幣 / 百分比分配律秒殺系列 (25, 50, 75, 100)
+          () => {
+            const list = [
+              { integer: 100, n1: 2, d1: 25, n2: 3, d2: 20, term1: 8, term2: 15, ans: 23, hint: "🔮 百分比與錢幣魔法：100 元！直接將 100 分別乘進去，和分母 25、20 快速約分！" },
+              { integer: 50, n1: 1, d1: 25, n2: 3, d2: 10, term1: 2, term2: 15, ans: 17, hint: "🔮 錢幣魔法：50 元硬幣！分配乘進去，50 和 25、10 約分後答案呼之欲出！" },
+              { integer: 75, n1: 1, d1: 25, n2: 1, d2: 15, term1: 3, term2: 5, ans: 8, hint: "🔮 錢幣魔法：三個 25 元是 75 元。分配率約分：75÷25 和 75÷15，算完再相加！" }
+            ];
+            const sel = list[Math.floor(Math.random() * list.length)];
+            return {
+              type: 'integer',
+              questionHtml: `<span class="text-slate-800">${sel.integer}</span> × ( ${renderFractionHtml(sel.n1, sel.d1)} + ${renderFractionHtml(sel.n2, sel.d2)} )`,
+              correctAnswer: sel.ans,
+              hint: sel.hint,
+              steps: [
+                {
+                  text: `計算第一項：${sel.integer} × ${renderFractionHtml(sel.n1, sel.d1)}：`,
+                  mathHtml: `${sel.integer} × ${renderFractionHtml(sel.n1, sel.d1)} = `,
+                  inputKey: 'step0',
+                  correct: sel.term1,
+                  type: 'integer'
+                },
+                {
+                  text: `計算第二項：${sel.integer} × ${renderFractionHtml(sel.n2, sel.d2)}：`,
+                  mathHtml: `${sel.integer} × ${renderFractionHtml(sel.n2, sel.d2)} = `,
+                  inputKey: 'step1',
+                  correct: sel.term2,
+                  type: 'integer'
+                },
+                {
+                  text: `將兩項約分得到的整數相加：`,
+                  mathHtml: `${sel.term1} + ${sel.term2} = `,
+                  inputKey: 'step2',
+                  correct: sel.ans,
+                  type: 'integer'
+                }
+              ]
+            };
+          },
+          // 3. 撲克牌與曆法高頻倍數分配律 (13, 26, 52, 78)
+          () => {
+            const list = [
+              { integer: 52, n1: 3, d1: 13, n2: 5, d2: 26, term1: 12, term2: 10, ans: 22, hint: "🔮 撲克牌魔法：一年 52 週，撲克牌有 52 張。看出來了嗎？52 是 13 的 4 倍、26 的 2 倍！" },
+              { integer: 26, n1: 5, d1: 13, n2: 3, d2: 26, term1: 10, term2: 3, ans: 13, hint: "🔮 撲克牌魔法：半副撲克牌有 26 張。利用分配率，與分母 13 和 26 約分！" },
+              { integer: 78, n1: 2, d1: 13, n2: 1, d2: 26, term1: 12, term2: 3, ans: 15, hint: "🔮 撲克牌魔法：52 + 26 = 78 張。分配約分後相加，心算完全難不倒你！" }
+            ];
+            const sel = list[Math.floor(Math.random() * list.length)];
+            return {
+              type: 'integer',
+              questionHtml: `<span class="text-slate-800">${sel.integer}</span> × ( ${renderFractionHtml(sel.n1, sel.d1)} + ${renderFractionHtml(sel.n2, sel.d2)} )`,
+              correctAnswer: sel.ans,
+              hint: sel.hint,
+              steps: [
+                {
+                  text: `計算第一項：${sel.integer} × ${renderFractionHtml(sel.n1, sel.d1)}：`,
+                  mathHtml: `${sel.integer} × ${renderFractionHtml(sel.n1, sel.d1)} = `,
+                  inputKey: 'step0',
+                  correct: sel.term1,
+                  type: 'integer'
+                },
+                {
+                  text: `計算第二項：${sel.integer} × ${renderFractionHtml(sel.n2, sel.d2)}：`,
+                  mathHtml: `${sel.integer} × ${renderFractionHtml(sel.n2, sel.d2)} = `,
+                  inputKey: 'step1',
+                  correct: sel.term2,
+                  type: 'integer'
+                },
+                {
+                  text: `將兩項約分結果相加：`,
+                  mathHtml: `${sel.term1} + ${sel.term2} = `,
+                  inputKey: 'step2',
+                  correct: sel.ans,
+                  type: 'integer'
+                }
+              ]
+            };
+          },
+          // 4. 11 的循環通分 (通分分母絕對小於 100)
+          () => {
+            const d1 = 11;
+            const d2 = Math.random() > 0.5 ? 33 : 99;
+            const n1 = randomRange(1, 4);
+            const n2 = randomRange(1, d2 === 33 ? 8 : 15);
+            
+            const mult = d2 / d1; // 3 或 9
+            const v1 = n1 * mult;
+            const ansNum = v1 + n2;
+            const ansDen = d2;
+
+            return {
+              type: 'fraction',
+              questionHtml: `<div class="flex items-center space-x-2 text-2xl font-bold">
+                ${renderFractionHtml(n1, d1)} <span class="mx-1">+</span> ${renderFractionHtml(n2, d2)}
+              </div>`,
+              correctAnswer: { num: ansNum, den: ansDen },
+              hint: "🔮 11 魔法：11、33 和 99 是好朋友！只需要擴分左邊的分母 11，就能秒速通分！",
+              steps: [
+                {
+                  text: `將左邊分數擴分通分（分母變 ${ansDen}）：`,
+                  mathHtml: `${renderFractionHtml(n1, d1)} = `,
+                  inputKey: 'step0',
+                  correct: { num: v1, den: ansDen },
+                  type: 'fraction'
+                },
+                {
+                  text: `與右邊相加（分母不變，分子相加）：`,
+                  mathHtml: `${renderFractionHtml(v1, ansDen)} + ${renderFractionHtml(n2, ansDen)} = `,
+                  inputKey: 'step1',
+                  correct: { num: ansNum, den: ansDen },
+                  type: 'fraction'
+                }
+              ]
+            };
+          },
+          // 5. 7 的日曆通分 (通分分母絕對小於 100)
+          () => {
+            const combos = [
+              { d1: 7, d2: 14, mult: 2 },
+              { d1: 7, d2: 28, mult: 4 },
+              { d1: 14, d2: 28, mult: 2 }
+            ];
+            const combo = combos[idx % combos.length];
+            const n1 = randomRange(1, combo.d1 - 1);
+            const n2 = randomRange(1, combo.d2 - 1);
+            const v1 = n1 * combo.mult;
+            const ansNum = v1 + n2;
+            const ansDen = combo.d2;
+
+            return {
+              type: 'fraction',
+              questionHtml: `<div class="flex items-center space-x-2 text-2xl font-bold">
+                ${renderFractionHtml(n1, combo.d1)} <span class="mx-1">+</span> ${renderFractionHtml(n2, combo.d2)}
+              </div>`,
+              correctAnswer: { num: ansNum, den: ansDen },
+              hint: "🔮 日曆數感：聯想一週 7 天，雙週 14 天，四週 28 天。把小分母那邊通分擴大即可！",
+              steps: [
+                {
+                  text: `將左邊分數進行擴分通分（分母變 ${ansDen}）：`,
+                  mathHtml: `${renderFractionHtml(n1, combo.d1)} = `,
+                  inputKey: 'step0',
+                  correct: { num: v1, den: ansDen },
+                  type: 'fraction'
+                },
+                {
+                  text: `通分後分子相加：`,
+                  mathHtml: `${renderFractionHtml(v1, ansDen)} + ${renderFractionHtml(n2, ansDen)} = `,
+                  inputKey: 'step1',
+                  correct: { num: ansNum, den: ansDen },
+                  type: 'fraction'
+                }
+              ]
+            };
+          }
+        ];
+        return patterns[Math.floor(Math.random() * patterns.length)]();
+      }
+    }
+
+    /* ==================== 頁面流轉與互動邏輯 ==================== */
+    function selectLevel(lv) {
+      playSound('tap');
+      state.level = lv;
+      
+      document.querySelectorAll('.level-card').forEach(card => {
+        card.classList.remove('border-indigo-500', 'bg-indigo-50/20');
+        const indicator = card.querySelector('.select-indicator');
+        if (indicator) {
+          indicator.innerHTML = '';
+          indicator.className = 'select-indicator w-5 h-5 rounded-full border border-slate-200 flex items-center justify-center';
+        }
+      });
+
+      const activeCard = document.getElementById(`btn-lv-${lv}`);
+      if (activeCard) {
+        activeCard.classList.add('border-indigo-500', 'bg-indigo-50/20');
+        const indicator = activeCard.querySelector('.select-indicator');
+        if (indicator) {
+          indicator.className = 'select-indicator w-5 h-5 md:w-6 md:h-6 rounded-full border-none bg-indigo-500 flex items-center justify-center';
+          indicator.innerHTML = `<svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>`;
+        }
+      }
+    }
+
+    function selectCount(cnt) {
+      playSound('tap');
+      state.totalQuestions = cnt;
+      document.querySelectorAll('.count-btn').forEach(btn => {
+        btn.className = 'count-btn py-3 md:py-4 rounded-xl font-bold text-base md:text-xl transition-all duration-150 border-2 bg-white text-slate-600 border-slate-200 hover:scale-[1.03] active:scale-95';
+      });
+
+      const activeBtn = document.getElementById(`btn-count-${cnt}`);
+      if (activeBtn) {
+        activeBtn.className = 'count-btn py-3 md:py-4 rounded-xl font-bold text-base md:text-xl transition-all duration-150 border-2 bg-indigo-500 text-white border-indigo-500 shadow-md shadow-indigo-100 hover:scale-[1.03] active:scale-95';
+      }
+    }
+
+    function resetApp() {
+      state.isTransitioning = false;
+      state.screen = 'intro';
+      state.currentQuestionIndex = 0;
+      state.answersLog = [];
+      state.elapsedSeconds = 0;
+      
+      document.getElementById('screen-intro').classList.remove('hidden');
+      document.getElementById('screen-quiz').classList.add('hidden');
+      document.getElementById('screen-report').classList.add('hidden');
+      document.getElementById('fireworks-canvas').classList.add('hidden');
+      
+      selectLevel(state.level);
+      selectCount(state.totalQuestions);
+    }
+
+    function startChallenge() {
+      playSound('tap');
+      state.screen = 'quiz';
+      state.questions = generateQuestionSet(state.level, state.totalQuestions);
+      
+      document.getElementById('screen-intro').classList.add('hidden');
+      document.getElementById('screen-quiz').classList.remove('hidden');
+      
+      state.elapsedSeconds = 0;
+      updateTimerDisplay();
+      if (state.timerInterval) clearInterval(state.timerInterval);
+      state.timerInterval = setInterval(() => {
+        state.elapsedSeconds++;
+        updateTimerDisplay();
+      }, 1000);
+      
+      loadQuestion(0);
+    }
+
+    function updateTimerDisplay() {
+      const minutes = Math.floor(state.elapsedSeconds / 60);
+      const seconds = state.elapsedSeconds % 60;
+      const formatted = `${padZero(minutes)}:${padZero(seconds)}`;
+      document.getElementById('timer-text').innerText = `⏱️ ${formatted}`;
+    }
+
+    function exitQuiz() {
+      if (state.timerInterval) clearInterval(state.timerInterval);
+      resetApp();
+    }
+
+    function loadQuestion(idx) {
+      state.isTransitioning = false;
+      
+      state.currentQuestionIndex = idx;
+      state.phase = 1;
+      state.userInputs = {};
+      state.questionStartTime = Date.now();
+      
+      const q = state.questions[idx];
+      
+      const badge = document.getElementById('level-badge');
+      if (state.level === '1A') {
+        badge.innerText = 'Lv 1A 基礎對碰';
+        badge.className = 'px-2.5 py-1 text-xs md:text-sm font-extrabold rounded-lg text-white bg-gradient-to-r from-sky-400 to-blue-500 shadow-md shadow-blue-100 animate-pulse-soft';
+      } else if (state.level === '1B') {
+        badge.innerText = 'Lv 1B 括號大挑戰';
+        badge.className = 'px-2.5 py-1 text-xs md:text-sm font-extrabold rounded-lg text-white bg-gradient-to-r from-sky-400 to-blue-500 shadow-md shadow-blue-100';
+      } else if (state.level === '2A') {
+        badge.innerText = 'Lv 2A 基礎分數';
+        badge.className = 'px-2.5 py-1 text-xs md:text-sm font-extrabold rounded-lg text-white bg-gradient-to-r from-emerald-400 to-teal-500 shadow-md shadow-teal-100 animate-pulse-soft';
+      } else if (state.level === '2B') {
+        badge.innerText = 'Lv 2B 生活通分';
+        badge.className = 'px-2.5 py-1 text-xs md:text-sm font-extrabold rounded-lg text-white bg-gradient-to-r from-emerald-400 to-teal-500 shadow-md shadow-teal-100';
+      } else if (state.level === '3A') {
+        badge.innerText = 'Lv 3A 心算超能力';
+        badge.className = 'px-2.5 py-1 text-xs md:text-sm font-extrabold rounded-lg text-white bg-gradient-to-r from-purple-500 to-indigo-600 shadow-md shadow-indigo-100 animate-pulse-soft';
+      } else {
+        badge.innerText = 'Lv 3B 終極魔術師';
+        badge.className = 'px-2.5 py-1 text-xs md:text-sm font-extrabold rounded-lg text-white bg-gradient-to-r from-purple-500 to-indigo-600 shadow-md shadow-indigo-100';
+      }
+
+      renderProgressBar();
+      updateFeedback('', 'transparent');
+
+      document.getElementById('question-container').innerHTML = q.questionHtml;
+
+      const hintContainer = document.getElementById('hint-container');
+      if (q.hint) {
+        hintContainer.innerText = q.hint;
+        hintContainer.classList.remove('hidden');
+      } else {
+        hintContainer.classList.add('hidden');
+      }
+
+      renderMainInputArea(q);
+
+      const helper = document.getElementById('helper-card');
+      if (helper) {
+        helper.classList.add('hidden', 'opacity-0', 'scale-95');
+      }
+    }
+
+    function renderProgressBar() {
+      const container = document.getElementById('progress-bar-container');
+      container.innerHTML = '';
+      for (let i = 0; i < state.totalQuestions; i++) {
+        const dot = document.createElement('div');
+        dot.className = 'flex-1 min-w-[20px] h-3 rounded-full transition-all duration-300 ';
+        
+        if (i === state.currentQuestionIndex) {
+          dot.className += 'bg-slate-300 ring-2 ring-indigo-400 animate-pulse-soft';
+        } else if (i < state.currentQuestionIndex) {
+          const log = state.answersLog[i];
+          if (log && log.firstTryCorrect) {
+            dot.className += 'bg-amber-400 flex items-center justify-center text-[8px] text-white';
+            dot.innerHTML = '★';
+          } else {
+            dot.className += 'bg-emerald-400 flex items-center justify-center text-[8px] text-white';
+            dot.innerHTML = '✔';
+          }
+        } else {
+          dot.className += 'bg-slate-200';
+        }
+        container.appendChild(dot);
+      }
+    }
+
+    function renderMainInputArea(q) {
+      const container = document.getElementById('main-input-area');
+      container.innerHTML = '';
+      
+      const isInteractive = (state.phase === 1);
+      const cursorClass = isInteractive ? 'cursor-pointer hover:scale-[1.02]' : 'cursor-not-allowed opacity-50 pointer-events-none';
+      
+      if (q.type === 'integer') {
+        if (isInteractive) {
+          state.activeInputKey = 'main';
+          state.userInputs['main'] = '';
+        }
+        
+        const box = document.createElement('div');
+        box.id = 'box-main';
+        const borderClass = isInteractive ? 'border-indigo-400 ring-4 ring-indigo-100' : 'border-slate-300';
+        box.className = `w-24 h-16 md:w-36 md:h-24 bg-slate-50 border-3 ${borderClass} rounded-2xl flex items-center justify-center text-3xl md:text-5xl font-black text-slate-800 ${cursorClass} shadow-inner transition-all duration-150`;
+        box.innerText = (state.userInputs['main'] !== undefined && state.userInputs['main'] !== '') ? state.userInputs['main'] : '?';
+        if (isInteractive) box.onclick = () => focusInput('main');
+        container.appendChild(box);
+        
+      } else {
+        if (isInteractive) {
+          state.activeInputKey = 'main_num';
+          state.userInputs['main_num'] = '';
+          state.userInputs['main_den'] = '';
+        }
+        
+        const wrapper = document.createElement('div');
+        wrapper.className = 'flex flex-col items-center justify-center space-y-1.5';
+        
+        const numBox = document.createElement('div');
+        numBox.id = 'box-main_num';
+        const activeBorderNum = isInteractive ? 'border-indigo-400 ring-4 ring-indigo-100' : 'border-slate-200';
+        numBox.className = `w-20 h-14 md:w-32 md:h-20 bg-slate-50 border-3 ${activeBorderNum} rounded-xl flex items-center justify-center text-2xl md:text-4xl font-black text-blue-600 ${cursorClass} shadow-inner transition-all duration-150`;
+        numBox.innerText = (state.userInputs['main_num'] !== undefined && state.userInputs['main_num'] !== '') ? state.userInputs['main_num'] : '?';
+        if (isInteractive) numBox.onclick = () => focusInput('main_num');
+        
+        const line = document.createElement('div');
+        line.className = 'w-24 md:w-36 h-1 md:h-1.5 bg-slate-700 rounded-full';
+        
+        const denBox = document.createElement('div');
+        denBox.id = 'box-main_den';
+        const activeBorderDen = isInteractive ? 'border-transparent' : 'border-slate-200';
+        denBox.className = `w-20 h-14 md:w-32 md:h-20 bg-slate-50 border-3 ${activeBorderDen} rounded-xl flex items-center justify-center text-2xl md:text-4xl font-black text-slate-600 ${cursorClass} shadow-inner transition-all duration-150`;
+        denBox.innerText = (state.userInputs['main_den'] !== undefined && state.userInputs['main_den'] !== '') ? state.userInputs['main_den'] : '?';
+        if (isInteractive) denBox.onclick = () => focusInput('main_den');
+        
+        wrapper.appendChild(numBox);
+        wrapper.appendChild(line);
+        wrapper.appendChild(denBox);
+        container.appendChild(wrapper);
+      }
+    }
+
+    function focusInput(key) {
+      if (state.isTransitioning) return;
+      
+      if (state.phase === 2 && (key === 'main' || key === 'main_num' || key === 'main_den')) {
+        return;
+      }
+
+      playSound('tap');
+      if (state.activeInputKey) {
+        const oldBox = document.getElementById(`box-${state.activeInputKey}`);
+        if (oldBox) {
+          oldBox.classList.remove('border-indigo-400', 'ring-4', 'ring-indigo-100');
+          oldBox.classList.add('border-transparent');
+        }
+      }
+      
+      state.activeInputKey = key;
+      const newBox = document.getElementById(`box-${key}`);
+      if (newBox) {
+        newBox.classList.remove('border-transparent');
+        newBox.classList.add('border-indigo-400', 'ring-4', 'ring-indigo-100');
+      }
+    }
+
+    function updateFeedback(msg, colorClass) {
+      const bubble = document.getElementById('feedback-bubble');
+      if (bubble) {
+        bubble.innerText = msg;
+        bubble.className = `h-8 md:h-12 text-center text-sm md:text-lg font-extrabold tracking-wide transition-all duration-200 ${colorClass}`;
+      }
+    }
+
+    function pressKey(key) {
+      if (state.isTransitioning) return;
+      if (!state.activeInputKey) return;
+      
+      const currentVal = state.userInputs[state.activeInputKey] || '';
+      
+      if (key === 'delete') {
+        playSound('tap');
+        if (currentVal.length > 0) {
+          state.userInputs[state.activeInputKey] = currentVal.slice(0, -1);
+        }
+      } else if (key === 'submit') {
+        submitAnswer();
+        return;
+      } else {
+        playSound('tap');
+        if (currentVal.length < 4) {
+          state.userInputs[state.activeInputKey] = currentVal + key;
+        }
+      }
+      
+      const box = document.getElementById(`box-${state.activeInputKey}`);
+      if (box) {
+        const val = state.userInputs[state.activeInputKey];
+        box.innerText = val === '' ? '?' : val;
+      }
+    }
+
+    function submitAnswer() {
+      if (state.isTransitioning) return;
+      
+      const q = state.questions[state.currentQuestionIndex];
+      
+      if (state.phase === 1) {
+        let isCorrect = false;
+        
+        if (q.type === 'integer') {
+          const userVal = parseInt(state.userInputs['main']);
+          if (isNaN(userVal)) {
+            vibrateActiveInput();
+            return;
+          }
+          isCorrect = (userVal === q.correctAnswer);
+        } else {
+          const uNum = parseInt(state.userInputs['main_num']);
+          const uDen = parseInt(state.userInputs['main_den']);
+          if (isNaN(uNum) || isNaN(uDen) || uDen === 0) {
+            vibrateActiveInput();
+            return;
+          }
+          
+          const targetNum = q.correctAnswer.num;
+          const targetDen = q.correctAnswer.den;
+          isCorrect = (uNum * targetDen === targetNum * uDen);
+        }
+        
+        if (isCorrect) {
+          handleSuccess(true);
+        } else {
+          playSound('incorrect');
+          vibrateActiveInput();
+          
+          if (!state.userInputs['hasFailed']) {
+            state.userInputs['hasFailed'] = true;
+          }
+          
+          updateFeedback('算錯了，沒關係！思考小幫手來幫忙你囉！✨', 'text-amber-600');
+          openHelperCard(q);
+        }
+        
+      } else {
+        const activeStep = q.steps[state.activeStepIndex];
+        const inputKey = activeStep.inputKey;
+        
+        let stepCorrect = false;
+        if (activeStep.type === 'integer') {
+          const uVal = parseInt(state.userInputs[inputKey]);
+          if (isNaN(uVal)) {
+            vibrateActiveInput();
+            return;
+          }
+          stepCorrect = (uVal === activeStep.correct);
+        } else {
+          const uNum = parseInt(state.userInputs[`${inputKey}_num`]);
+          const uDen = parseInt(state.userInputs[`${inputKey}_den`]);
+          if (isNaN(uNum) || isNaN(uDen) || uDen === 0) {
+            vibrateActiveInput();
+            return;
+          }
+          const tNum = activeStep.correct.num;
+          const tDen = activeStep.correct.den;
+          stepCorrect = (uNum * tDen === tNum * uDen);
+        }
+        
+        if (stepCorrect) {
+          playSound('correct');
+          lockStepUi(inputKey, activeStep);
+          
+          state.activeStepIndex++;
+          if (state.activeStepIndex < q.steps.length) {
+            showStep(q, state.activeStepIndex);
+          } else {
+            handleSuccess(false);
+          }
+        } else {
+          playSound('incorrect');
+          vibrateActiveInput();
+          updateFeedback('這個步驟數字不對喔，再檢查一下！📝', 'text-rose-500');
+        }
+      }
+    }
+
+    function vibrateActiveInput() {
+      const activeBox = document.getElementById(`box-${state.activeInputKey}`);
+      if (activeBox) {
+        activeBox.classList.add('shake-anim', 'border-rose-400', 'bg-rose-50');
+        setTimeout(() => {
+          activeBox.classList.remove('shake-anim', 'border-rose-400', 'bg-rose-50');
+        }, 400);
+      }
+    }
+
+    function handleSuccess(firstTry) {
+      playSound('correct');
+      const q = state.questions[state.currentQuestionIndex];
+      
+      if (q.type === 'integer') {
+        const mBox = document.getElementById('box-main');
+        if (mBox) {
+          mBox.className = 'w-24 h-16 md:w-36 md:h-24 bg-emerald-50 border-3 border-emerald-500 rounded-2xl flex items-center justify-center text-3xl md:text-5xl font-black text-emerald-600 shadow-md';
+          mBox.innerText = q.correctAnswer;
+        }
+      } else {
+        const numB = document.getElementById('box-main_num');
+        const denB = document.getElementById('box-main_den');
+        if (numB && denB) {
+          numB.className = 'w-20 h-14 md:w-32 md:h-20 bg-emerald-50 border-3 border-emerald-500 rounded-xl flex items-center justify-center text-2xl md:text-4xl font-black text-emerald-600 shadow-md';
+          denB.className = 'w-20 h-14 md:w-32 md:h-20 bg-emerald-50 border-3 border-emerald-500 rounded-xl flex items-center justify-center text-2xl md:text-4xl font-black text-emerald-600 shadow-md';
+          numB.innerText = q.correctAnswer.num;
+          denB.innerText = q.correctAnswer.den;
+        }
+      }
+
+      const timeTaken = Math.round((Date.now() - state.questionStartTime) / 1000);
+      
+      state.answersLog.push({
+        firstTryCorrect: firstTry && !state.userInputs['hasFailed'],
+        attempts: state.userInputs['hasFailed'] ? 2 : 1,
+        timeTaken: timeTaken
+      });
+
+      if (firstTry && !state.userInputs['hasFailed']) {
+        updateFeedback('一擊必中！太厲害了！✨🚀', 'text-amber-500 text-lg md:text-2xl animate-bounce');
+      } else {
+        updateFeedback('太棒了！一步步克服錯誤，你學得更紮實了！🌟', 'text-emerald-500 text-base md:text-xl font-bold');
+      }
+
+      // 啟用跳題轉換鎖，防止 1.5 秒自動下一題過渡期間重複點擊導致崩潰
+      state.isTransitioning = true;
+
+      setTimeout(() => {
+        if (state.currentQuestionIndex + 1 < state.totalQuestions) {
+          loadQuestion(state.currentQuestionIndex + 1);
+        } else {
+          showReport();
+        }
+      }, 1500);
+    }
+
+    function openHelperCard(q) {
+      state.phase = 2;
+      state.activeStepIndex = 0;
+      
+      renderMainInputArea(q);
+      
+      const helper = document.getElementById('helper-card');
+      if (helper) {
+        helper.classList.remove('hidden');
+        setTimeout(() => {
+          helper.classList.remove('opacity-0', 'scale-95');
+          helper.classList.add('opacity-100', 'scale-100');
+        }, 10);
+      }
+      
+      const container = document.getElementById('steps-container');
+      if (container) container.innerHTML = '';
+      
+      showStep(q, 0);
+    }
+
+    function showStep(q, stepIdx) {
+      const step = q.steps[stepIdx];
+      const container = document.getElementById('steps-container');
+      if (!container) return;
+      
+      const row = document.createElement('div');
+      row.id = `step-row-${step.inputKey}`;
+      row.className = 'bg-white p-3 rounded-xl border border-amber-200/50 flex flex-col space-y-2 transition-all duration-300';
+      
+      const text = document.createElement('p');
+      text.className = 'text-xs md:text-sm font-bold text-slate-500';
+      text.innerText = `步驟 ${stepIdx + 1}: ${step.text}`;
+      
+      const calcArea = document.createElement('div');
+      calcArea.className = 'flex items-center space-x-2';
+      
+      const mathSpan = document.createElement('span');
+      mathSpan.className = 'text-sm md:text-lg font-bold text-slate-700';
+      mathSpan.innerHTML = step.mathHtml;
+      calcArea.appendChild(mathSpan);
+      
+      if (step.type === 'integer') {
+        const key = step.inputKey;
+        state.userInputs[key] = '';
+        
+        const ibox = document.createElement('div');
+        ibox.id = `box-${key}`;
+        ibox.className = 'w-14 h-10 md:w-20 md:h-14 bg-slate-50 border-2 border-indigo-400 rounded-lg flex items-center justify-center text-base md:text-2xl font-black text-slate-800 cursor-pointer shadow-inner ring-2 ring-indigo-50';
+        ibox.innerText = '?';
+        ibox.onclick = () => focusInput(key);
+        
+        calcArea.appendChild(ibox);
+        state.activeInputKey = key;
+      } else {
+        const key = step.inputKey;
+        state.userInputs[`${key}_num`] = '';
+        state.userInputs[`${key}_den`] = '';
+        
+        const fwrapper = document.createElement('div');
+        fwrapper.className = 'flex flex-col items-center justify-center space-y-1';
+        
+        const nbox = document.createElement('div');
+        nbox.id = `box-${key}_num`;
+        nbox.className = 'w-12 h-9 md:w-18 md:h-13 bg-slate-50 border-2 border-indigo-400 rounded-md flex items-center justify-center text-sm md:text-xl font-black text-blue-600 cursor-pointer shadow-inner ring-2 ring-indigo-50';
+        nbox.innerText = '?';
+        nbox.onclick = () => focusInput(`${key}_num`);
+        
+        const line = document.createElement('div');
+        line.className = 'w-14 md:w-20 h-0.5 bg-slate-600';
+        
+        const dbox = document.createElement('div');
+        dbox.id = `box-${key}_den`;
+        dbox.className = 'w-12 h-9 md:w-18 md:h-13 bg-slate-50 border-2 border-transparent rounded-md flex items-center justify-center text-sm md:text-xl font-black text-slate-600 cursor-pointer shadow-inner';
+        dbox.innerText = '?';
+        dbox.onclick = () => focusInput(`${key}_den`);
+        
+        fwrapper.appendChild(nbox);
+        fwrapper.appendChild(line);
+        fwrapper.appendChild(dbox);
+        calcArea.appendChild(fwrapper);
+        
+        state.activeInputKey = `${key}_num`;
+      }
+      
+      row.appendChild(text);
+      row.appendChild(calcArea);
+      container.appendChild(row);
+      
+      focusInput(state.activeInputKey);
+    }
+
+    function lockStepUi(key, step) {
+      const row = document.getElementById(`step-row-${key}`);
+      if (!row) return;
+      row.className = 'bg-emerald-50/50 p-3 rounded-xl border border-emerald-200/50 flex flex-col space-y-2';
+      
+      const calcArea = row.querySelector('.flex');
+      if (!calcArea) return;
+      calcArea.innerHTML = '';
+      
+      const mathLine = document.createElement('span');
+      mathLine.className = 'text-sm md:text-lg font-extrabold text-emerald-700 flex items-center space-x-2';
+      
+      let resHtml = step.mathHtml;
+      if (step.type === 'integer') {
+        resHtml += `<span class="bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-md mx-1 font-black text-sm md:text-lg">${step.correct}</span> ✔`;
+      } else {
+        resHtml += `${renderFractionHtml(step.correct.num, step.correct.den)} ✔`;
+      }
+      mathLine.innerHTML = resHtml;
+      calcArea.appendChild(mathLine);
+    }
+
+    function showReport() {
+      if (state.timerInterval) clearInterval(state.timerInterval);
+      playSound('complete');
+      
+      state.screen = 'report';
+      
+      document.getElementById('screen-quiz').classList.add('hidden');
+      document.getElementById('screen-report').classList.remove('hidden');
+      
+      // 1. 計算完美過關率 (初次答對率)
+      const goldCount = state.answersLog.filter(x => x.firstTryCorrect).length;
+      const goldPercent = Math.round((goldCount / state.totalQuestions) * 100);
+      
+      document.getElementById('gold-accuracy').innerText = `${goldPercent}%`;
+      document.getElementById('gold-star-count').innerText = `${goldCount} / ${state.totalQuestions} 題`;
+
+      // 2. 計算總耗時
+      const minutes = Math.floor(state.elapsedSeconds / 60);
+      const seconds = state.elapsedSeconds % 60;
+      document.getElementById('total-time-report').innerText = `${padZero(minutes)}:${padZero(seconds)}`;
+      
+      // 3. 計算平均每題耗時
+      const avgTime = Math.round(state.elapsedSeconds / state.totalQuestions);
+      document.getElementById('avg-time-report').innerText = `平均 ${avgTime} 秒/題`;
+
+      // 4. 動態生成教育學激勵短評
+      const msgBox = document.getElementById('motivational-message');
+      let msg = '';
+      if (goldPercent === 100) {
+        msg = "🌟 完美的計算大師！你擁有極度敏銳的數學直覺，每道關卡都能一口氣精準突破，太不可思議了！";
+      } else if (goldPercent >= 80) {
+        msg = "🚀 數感爆發！你的反應非常優秀，即使有小失誤，也能靠著清晰的邏輯迅速修正。你是天生的解題達人！";
+      } else if (goldPercent >= 50) {
+        msg = "💪 勇敢的解題挑戰者！你最棒的特質是「不畏挫折的勇氣」。藉由思考小幫手的指引，你全數成功訂正，這代表你正在飛速進步！";
+      } else {
+        msg = "🌱 踏實的學習勇士！雖然起步遇到了些困難，但你的大腦非常厲害，因為每一道錯題都被你頑強地攻克了！這種毅力在未來能帶你走得很遠！";
+      }
+      msgBox.innerText = msg;
+
+      // 啟動彩帶煙火
+      startFireworks();
+    }
+
+    let canvas, ctx;
+    let fireworks = [];
+    let animationFrameId = null;
+
+    function startFireworks() {
+      canvas = document.getElementById('fireworks-canvas');
+      if (canvas) {
+        canvas.classList.remove('hidden');
+        ctx = canvas.getContext('2d');
+        
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        
+        fireworks = [];
+        for (let i = 0; i < 5; i++) {
+          spawnFirework();
+        }
+        
+        if (animationFrameId) cancelAnimationFrame(animationFrameId);
+        animateCanvas();
+      }
+    }
+
+    function spawnFirework() {
+      const x = randomRange(50, canvas.width - 50);
+      const y = randomRange(canvas.height / 2, canvas.height - 100);
+      const targetY = randomRange(50, canvas.height / 2 - 50);
+      const color = `hsl(${randomRange(0, 360)}, 100%, 60%)`;
+      
+      fireworks.push({
+        x: x,
+        y: y,
+        targetY: targetY,
+        color: color,
+        speed: randomRange(4, 7),
+        particles: [],
+        exploded: false
+      });
+    }
+
+    function animateCanvas() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      
+      if (Math.random() < 0.05 && fireworks.length < 10) {
+        spawnFirework();
+      }
+      
+      for (let i = fireworks.length - 1; i >= 0; i--) {
+        const fw = fireworks[i];
+        if (!fw.exploded) {
+          fw.y -= fw.speed;
+          ctx.beginPath();
+          ctx.arc(fw.x, fw.y, 3, 0, Math.PI * 2);
+          ctx.fillStyle = fw.color;
+          ctx.fill();
+          
+          if (fw.y <= fw.targetY) {
+            fw.exploded = true;
+            const numParticles = randomRange(40, 60);
+            for (let j = 0; j < numParticles; j++) {
+              const angle = Math.random() * Math.PI * 2;
+              const speed = randomRange(2, 6);
+              fw.particles.push({
+                x: fw.x,
+                y: fw.y,
+                vx: Math.cos(angle) * speed,
+                vy: Math.sin(angle) * speed,
+                alpha: 1,
+                decay: randomFloat(0.015, 0.03) // 採用高精度的浮點數隨機數，確保物理運行在舊設備也流暢優雅
+              });
+            }
+          }
+        } else {
+          let alive = false;
+          fw.particles.forEach(p => {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.05; // 重力
+            p.alpha -= p.decay;
+            
+            if (p.alpha > 0) {
+              alive = true;
+              ctx.beginPath();
+              ctx.arc(p.x, p.y, randomFloat(1.5, 3), 0, Math.PI * 2);
+              ctx.fillStyle = fw.color.replace(')', `, ${p.alpha})`).replace('hsl', 'hsla');
+              ctx.fill();
+            }
+          });
+          
+          if (!alive) {
+            fireworks.splice(i, 1);
+          }
+        }
+      }
+      
+      animationFrameId = requestAnimationFrame(animateCanvas);
+    }
+
+    window.addEventListener('resize', () => {
+      if (canvas && !canvas.classList.contains('hidden')) {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+    });
+
+    window.onload = function() {
+      resetApp();
+    };
+  </script>
+</body>
+</html>
